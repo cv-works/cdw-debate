@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CDWディベート">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>CDWディベート</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1b1d21;--sub:#5f6670;--line:#e2e0da;--accent:#1f3a5f;--on:#fff;--aff:#2563a8;--neg:#b5452f;--ok:#2f7d4f;--warn:#a86b00;--soft:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1c1f24;--ink:#e9e7e2;--sub:#9aa1ab;--line:#2d3138;--accent:#8fb3e0;--on:#0d1520;--aff:#6fa6e6;--neg:#e58b73;--ok:#6cc08e;--warn:#e0a640;--soft:#232830}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{border:0;background:none;color:var(--accent);font:inherit;font-size:15px;padding:4px 0}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav#tabs button{flex:1;border:0;background:none;padding:10px 0 9px;font:inherit;font-size:12px;color:var(--sub)}
+nav#tabs button b{display:block;font-size:19px;line-height:1.2}
+nav#tabs button.on{color:var(--accent);font-weight:700}
+h2{font-size:19px;margin:6px 0 10px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--sub);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+textarea,input[type=text],input[type=password],input[type=url],select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px;font-weight:700}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font:inherit;font-weight:700;margin-top:12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.small{display:inline-block;width:auto;padding:7px 12px;font-size:14px;margin-top:6px}
+.btn.danger{background:transparent;color:var(--neg);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--sub);margin-right:4px;white-space:nowrap}
+.pill.aff{color:var(--aff);border-color:var(--aff)}
+.pill.neg{color:var(--neg);border-color:var(--neg)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.side-aff{border-left:4px solid var(--aff)}
+.side-neg{border-left:4px solid var(--neg)}
+.banner{padding:10px 14px;border-radius:10px;background:var(--soft);margin-bottom:12px;font-size:15px}
+.steps{display:flex;gap:3px;margin:0 0 14px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--accent)}
+.steps i.cur{background:var(--accent);opacity:.5}
+.evi{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.evi .t{font-weight:700;font-size:15px}
+.evi .q{margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}
+.evi a{color:var(--accent);word-break:break-all}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.pick:last-child{border-bottom:0}
+.pick input{width:22px;height:22px;margin-top:2px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.reb{background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.reb .who{font-size:12px;color:var(--sub);font-weight:700}
+.argsum{font-size:14px}
+.argsum b{display:inline-block;min-width:4.5em;color:var(--sub);font-weight:700}
+.score{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.score span:first-child{width:8.5em;flex:none;color:var(--sub)}
+.score .bar{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.score .bar i{display:block;height:100%;background:var(--accent)}
+.score span:last-child{width:2.2em;text-align:right;font-weight:700}
+.winner{font-size:20px;font-weight:800;margin:4px 0}
+.list-item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.empty{color:var(--sub);text-align:center;padding:24px 0}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+#busy[hidden]{display:none}
+#busy div{background:var(--card);color:var(--ink);padding:20px 22px;border-radius:14px;max-width:80%;text-align:center}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 10px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:#2a2d33;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+details summary{cursor:pointer;color:var(--accent);font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="app"></main>
+<nav id="tabs">
+  <button data-tab="home"><b>⚖︎</b>ラウンド</button>
+  <button data-tab="drill"><b>✎</b>ドリル</button>
+  <button data-tab="history"><b>▤</b>履歴</button>
+  <button data-tab="settings"><b>⚙︎</b>設定</button>
+</nav>
+<div id="busy" hidden><div><div class="spin"></div><div id="busyMsg">考え中…</div></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =========================================================
+   データ / 永続化
+   ========================================================= */
+const KEY = 'cdw-debate-v1';
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const DEF = {
+  settings: { apiKey: '', mainModel: 'claude-sonnet-5-5', fastModel: 'claude-haiku-5-5', webSearch: true },
+  rounds: [], drills: []
+};
+let S = load();
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s) return { ...DEF, ...s, settings: { ...DEF.settings, ...(s.settings || {}) } };
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEF));
+}
+let saveT = null;
+function save(now) {
+  clearTimeout(saveT);
+  const f = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('保存に失敗しました: ' + e.message); } };
+  if (now) f(); else saveT = setTimeout(f, 300);
+}
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const sideJa = s => s === 'aff' ? '肯定側' : '否定側';
+const other = s => s === 'aff' ? 'neg' : 'aff';
+
+/* 反論の型 */
+const RT = {
+  data: ['データ攻撃', '出典の信頼性・古さ・対象のズレ'],
+  warrant: ['ワラント攻撃', '因果の飛躍・別原因・相関≠因果'],
+  turn: ['ターン', 'その議論は逆に相手に不利'],
+  weighing: ['ウェイング', '認めたうえで重要性で上回る'],
+  nonunique: ['非ユニーク', '議題と関係なく起きる/起きない'],
+  other: ['その他', '']
+};
+const SCORE_LABEL = {
+  claim_clarity: '主張の明確さ', data_relevance: 'データの質', warrant_strength: 'ワラントの強さ',
+  rebuttal_coverage: '反論への応答', weighing: 'ウェイング'
+};
+const STEPS = ['resolution', 'hypothesis', 'research', 'aff_build', 'aff_respond', 'neg_build', 'neg_respond', 'judge'];
+const STEP_LABEL = {
+  resolution: '議題', hypothesis: 'データ仮説', research: 'リサーチ', aff_build: '肯定側の立論',
+  aff_respond: '肯定側の再反論', neg_build: '否定側の立論', neg_respond: '否定側の再反論', judge: 'ジャッジ'
+};
+
+/* 画面の状態（保存しない） */
+let V = { tab: 'home', roundId: null, drill: null, suggestions: null, newCard: null, drillTopic: '' };
+const R = () => S.rounds.find(r => r.id === V.roundId);
+
+/* =========================================================
+   Claude API
+   ========================================================= */
+function normUrl(u) {
+  try { const x = new URL(u); return (x.host.replace(/^www\./, '') + x.pathname.replace(/\/$/, '')).toLowerCase(); }
+  catch (e) { return String(u || '').toLowerCase(); }
+}
+async function callClaude({ model, system, user, maxTokens = 4000, search = false }) {
+  const key = (S.settings.apiKey || '').trim();
+  if (!key) throw new Error('設定タブでAPIキーを入力してください');
+  const base = [{ role: 'user', content: user }];
+  let msgs = base, acc = [], stop = '';
+  for (let i = 0; i < 6; i++) {
+    const body = { model, max_tokens: maxTokens, system, messages: msgs };
+    if (search) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 8 }];
+    let res;
+    try {
+      res = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(body)
+      });
+    } catch (e) { throw new Error('通信エラー: ' + e.message); }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`APIエラー ${res.status}: ${j?.error?.message || '不明なエラー'}`);
+    acc = acc.concat(j.content || []);
+    stop = j.stop_reason;
+    if (stop === 'pause_turn') { msgs = [...base, { role: 'assistant', content: acc }]; continue; }
+    break;
+  }
+  const text = acc.filter(b => b.type === 'text').map(b => b.text).join('');
+  const urls = new Set();
+  for (const b of acc) {
+    if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && urls.add(normUrl(x.url)));
+    if (b.type === 'text' && Array.isArray(b.citations)) b.citations.forEach(c => c.url && urls.add(normUrl(c.url)));
+  }
+  return { text, urls, stop };
+}
+function parseJSON(text) {
+  const cands = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map(m => m[1]).reverse();
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a >= 0 && b > a) cands.push(text.slice(a, b + 1));
+  for (const c of cands) { try { return JSON.parse(c); } catch (e) {} }
+  throw new Error('AIの応答を読み取れませんでした。もう一度お試しください。');
+}
+async function askJSON(opts) {
+  const r = await callClaude(opts);
+  return { json: parseJSON(r.text), urls: r.urls };
+}
+
+/* =========================================================
+   プロンプト
+   ========================================================= */
+const P = {};
+P.suggest = [
+  'あなたはディベートの議題作成者です。日本語で、肯定・否定どちらにも十分な論拠とデータがある政策・価値論題を5つ作ってください。',
+  '形式は「〇〇は△△すべきである」。分野はバラけさせる。',
+  'JSONのみ出力: {"resolutions":["",""]}'
+].join('\n');
+
+P.research = search => [
+  'あなたはNDT（米国大学ディベート）のリサーチャーです。与えられた議題について、肯定側・否定側それぞれが使えるエビデンスカードを作ります。',
+  'ルール:',
+  search
+    ? '- Web検索で実在する資料を探し、実際に検索結果で確認したページのURLだけを書く。確認できないカードは作らない。'
+    : '- Web検索は使えない。あなたの知識にある資料だけを使う。URLが不確かなら空文字にし、数字が不確かなら「要確認」と書く。',
+  '- 一次資料・公的統計・学術研究・信頼できる報道を優先し、できるだけ新しいものを選ぶ。',
+  '- quoteは資料の該当箇所の要旨（150字以内）。数字があれば必ず入れる。',
+  '- tagは「このカードが事実として何を示すか」を1文で。ワラント（なぜそれが議題の肯定/否定につながるか）は書かない。ワラントはユーザーが自分で考える部分だから。',
+  '- 肯定側・否定側それぞれ4枚程度。片方の側に偏らない。',
+  '- ユーザーの「データ仮説」と実際に見つかった証拠を比べ、仮説の良かった点と見落としを各側100字程度でフィードバックする。',
+  '最後に次のJSONだけを ```json ``` で囲んで出力する:',
+  '{"cards":[{"side":"aff|neg","tag":"","source":"著者/機関・媒体","date":"YYYY-MM","url":"","quote":""}],"hypothesis_feedback":{"aff":"","neg":""}}'
+].join('\n');
+
+P.opponent = [
+  'あなたはNDTの経験豊富なディベーターです。ユーザーの立論に対して、相手側として反論します。',
+  '- 各論点に1〜2個、合計最大5個。どの論点のどこ（データ/ワラント/クレーム）を攻めるかを明確にする。',
+  '- typeは data(データ攻撃), warrant(ワラント攻撃), turn(ターン), weighing(ウェイング), nonunique(非ユニーク) から選ぶ。',
+  '- 特にワラントの弱さ（論理の飛躍、別原因、相関と因果の混同、データとクレームの範囲のズレ）を見逃さない。',
+  '- 自分側のエビデンスカードがあれば card_ids で引用してよい。カードに無い事実を断定しない。',
+  '- 各反論は200字以内で具体的に。手加減しない。',
+  'JSONのみ出力: {"rebuttals":[{"target":1,"type":"warrant","text":"","card_ids":[]}]}  ※targetは論点番号'
+].join('\n');
+
+P.judge = [
+  'あなたはNDTのジャッジです。tabula rasa（白紙）で、フローに出た議論だけで判定します。議題についてのあなた自身の意見や、フローに出ていない知識で判定してはいけません。',
+  'このラウンドは前半と後半に分かれます。前半はユーザーが肯定側・AIが否定側、後半はユーザーが否定側・AIが肯定側です。それぞれ独立に判定します。',
+  '判定の原則:',
+  '- 反論されて応答がない点はドロップとして扱い、反論側の主張が成立したとみなす。',
+  '- ワラントの無い、または弱いクレームは評価しない。データとクレームの間の論理を厳しく見る。',
+  '- データの質（出典の信頼性・新しさ・議論との関連性）を評価する。「未検証」のカードは信頼性を割り引く。',
+  '- 最終的には、なぜ自分の議論のほうが重要かを比較（ウェイング）した側を優先する。',
+  '- 褒めすぎない。ユーザーの最も弱いワラントを必ず1つ具体的に指摘する。',
+  '採点はユーザーのパフォーマンスについて1〜5の整数:',
+  'claim_clarity(主張の明確さ), data_relevance(データの質と関連性), warrant_strength(ワラントの強さ), rebuttal_coverage(反論への応答の網羅性), weighing(重要性の比較)',
+  'JSONのみ出力:',
+  '{"halves":{"aff":{"winner":"user|ai","scores":{"claim_clarity":0,"data_relevance":0,"warrant_strength":0,"rebuttal_coverage":0,"weighing":0},"dropped":[""],"weakest_warrant":"","rfd":""},"neg":{同じ形}},"best_moment":"","one_thing_to_fix":""}',
+  'rfd（判定理由）は200〜400字。droppedはユーザーが応答しなかった、または不十分だった反論の要約。one_thing_to_fixは次のラウンドで直すべき1点を具体的に。'
+].join('\n');
+
+const DRILLS = {
+  warrant: {
+    name: 'ワラント・ドリル', desc: 'データとクレームの間をつなぐ論拠を書く',
+    gen: '「データ」と「クレーム」の組を1つ作る。両者の間には自明でない論理の橋渡し（ワラント）が必要なものにする。JSON: {"topic":"","data":"","claim":""}',
+    fields: [{ k: 'warrant', label: 'ワラント（なぜこのデータからこのクレームが言えるのか）' }],
+    show: i => `<p class="sub">${esc(i.topic)}</p><div class="argsum"><p><b>データ</b>${nl(i.data)}</p><p><b>クレーム</b>${nl(i.claim)}</p></div>`
+  },
+  datareq: {
+    name: 'データ要求ドリル', desc: 'クレームを証明するのに必要なデータを考える',
+    gen: '証明にデータが必要なクレームを1つ作る。JSON: {"topic":"","claim":""}',
+    fields: [{ k: 'data', label: '必要なデータ（何を・どの指標で・どんな出典から）と、それが揃えばなぜ証明になるか' }],
+    show: i => `<p class="sub">${esc(i.topic)}</p><div class="argsum"><p><b>クレーム</b>${nl(i.claim)}</p></div>`
+  },
+  flaw: {
+    name: '穴探しドリル', desc: '弱いワラントを含む議論の欠陥を見抜く',
+    gen: '一見もっともらしいが、ワラントかデータに明確な欠陥（相関と因果の混同、サンプルの偏り、範囲のすり替え、別原因の見落としなど）がある議論を1つ作る。hidden_flawに欠陥の説明を書く。JSON: {"topic":"","claim":"","data":"","warrant":"","hidden_flaw":""}',
+    fields: [{ k: 'flaw', label: 'どこが弱い？（データ/ワラント/クレーム）とその理由' }],
+    show: i => `<p class="sub">${esc(i.topic)}</p><div class="argsum"><p><b>クレーム</b>${nl(i.claim)}</p><p><b>データ</b>${nl(i.data)}</p><p><b>ワラント</b>${nl(i.warrant)}</p></div>`
+  },
+  both: {
+    name: '両側ドリル', desc: '1つのデータを肯定・否定の両方に使う',
+    gen: '議題を1つと、その議題の肯定にも否定にも使える解釈の余地があるデータを1つ作る。JSON: {"topic":"","resolution":"","data":""}',
+    fields: [{ k: 'aff', label: '肯定側としての使い方（ワラント→クレーム）' }, { k: 'neg', label: '否定側としての使い方（ワラント→クレーム）' }],
+    show: i => `<p class="sub">${esc(i.topic)}</p><div class="argsum"><p><b>議題</b>${nl(i.resolution)}</p><p><b>データ</b>${nl(i.data)}</p></div>`
+  }
+};
+P.drillGen = (type, topic) => [
+  'あなたはNDTディベートのコーチで、練習問題を1問作ります。日本語で書きます。',
+  topic ? `分野: ${topic}` : '分野は社会・経済・科学技術・国際・教育などから毎回ランダムに選ぶ。',
+  'データは具体的な数字を含む現実的なものにする。実在の統計に基づくなら出典名を、架空なら末尾に（架空）と明記する。',
+  DRILLS[type].gen,
+  'JSONのみ出力。'
+].join('\n');
+P.drillGrade = [
+  'あなたはNDTディベートのコーチです。練習問題に対するユーザーの回答を採点します。',
+  '厳しめに1〜5の整数で採点（3が合格ライン）。論理のつながり・具体性・反論への耐性を重視する。',
+  'JSONのみ出力: {"score":3,"good":"良かった点","fix":"改善点（具体的に）","model_answer":"模範解答の例"}'
+].join('\n');
+
+/* フロー整形 */
+const cardOf = (r, id) => r.cards.find(c => c.id === id);
+function fmtCard(c) {
+  if (!c) return '';
+  return `[${c.id}] ${c.tag}\n  出典: ${c.source || '不明'} (${c.date || '日付不明'}) ${c.url || ''}${c.verified ? '' : ' ※未検証'}\n  本文: ${c.quote}`;
+}
+function fmtArgs(r, side) {
+  return r.halves[side].args.map((a, i) =>
+    `論点${i + 1}\n クレーム: ${a.claim}\n データ:\n${a.cardIds.map(id => '  ' + fmtCard(cardOf(r, id))).join('\n') || '  (なし)'}\n ワラント: ${a.warrant || '(なし)'}`
+  ).join('\n\n');
+}
+function fmtHalf(r, side) {
+  const h = r.halves[side];
+  const reb = h.rebuttals.map(b => {
+    const resp = h.responses[b.id] || {};
+    const respTxt = (resp.text || '').trim()
+      ? `  → ユーザーの応答 (型: ${RT[resp.type]?.[0] || '未指定'}): ${resp.text}`
+      : '  → ユーザーの応答: なし（ドロップ）';
+    return `${b.id} 論点${b.target}への反論 (型: ${RT[b.type]?.[0] || b.type}): ${b.text}${b.card_ids?.length ? ' 使用カード: ' + b.card_ids.join(',') : ''}\n${respTxt}`;
+  }).join('\n');
+  return `【ユーザー（${sideJa(side)}）の立論】\n${fmtArgs(r, side)}\n\n【AI（${sideJa(other(side))}）の反論とユーザーの再反論】\n${reb || '(なし)'}`;
+}
+
+/* =========================================================
+   UI 共通
+   ========================================================= */
+const $ = s => document.querySelector(s);
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3500); }
+async function busy(msg, fn) {
+  $('#busyMsg').textContent = msg; $('#busy').hidden = false;
+  try { return await fn(); }
+  catch (e) { console.error(e); toast(e.message); }
+  finally { $('#busy').hidden = true; }
+}
+function getRoot(name) { return name === 'r' ? R() : name === 's' ? S : name === 'v' ? V : null; }
+function setPath(path, val) {
+  const parts = path.split('.'); let o = getRoot(parts.shift());
+  while (parts.length > 1) { const k = parts.shift(); if (o[k] == null) o[k] = {}; o = o[k]; }
+  o[parts[0]] = val;
+}
+function getPath(path) {
+  const parts = path.split('.'); let o = getRoot(parts.shift());
+  for (const k of parts) { if (o == null) return ''; o = o[k]; }
+  return o ?? '';
+}
+const ta = (path, ph = '', rows) => `<textarea data-bind="${path}" placeholder="${esc(ph)}"${rows ? ` rows="${rows}"` : ''}>${esc(getPath(path))}</textarea>`;
+const inp = (path, ph = '', type = 'text') => `<input type="${type}" data-bind="${path}" placeholder="${esc(ph)}" value="${esc(getPath(path))}" autocomplete="off">`;
+
+function cardHTML(c, del) {
+  return `<div class="evi">
+    <div><span class="pill ${c.side}">${c.id}</span>${c.verified ? '<span class="pill ok">検索で確認</span>' : '<span class="pill warn">未検証</span>'}</div>
+    <div class="t">${esc(c.tag)}</div>
+    <div class="q">${nl(c.quote)}</div>
+    <div class="sub">${esc(c.source)}${c.date ? ' / ' + esc(c.date) : ''}</div>
+    ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>` : ''}
+    ${del ? `<div><button class="btn small danger" data-act="delCard" data-id="${c.id}">削除</button></div>` : ''}
+  </div>`;
+}
+function scoreBars(sc) {
+  return Object.keys(SCORE_LABEL).map(k => {
+    const v = Number(sc?.[k]) || 0;
+    return `<div class="score"><span>${SCORE_LABEL[k]}</span><span class="bar"><i style="width:${v / 5 * 100}%"></i></span><span>${v ? v.toFixed(v % 1 ? 1 : 0) : '-'}</span></div>`;
+  }).join('');
+}
+
+/* =========================================================
+   描画
+   ========================================================= */
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === V.tab));
+  let title = 'CDWディベート', back = '';
+  let html = '';
+  if (V.tab === 'home' && V.roundId && R()) {
+    const r = R(); title = STEP_LABEL[r.step]; back = '<button data-act="home">‹ 一覧</button>';
+    html = viewRound(r);
+  } else if (V.tab === 'home') html = viewHome();
+  else if (V.tab === 'drill') { title = V.drill ? DRILLS[V.drill.type].name : 'ドリル'; if (V.drill) back = '<button data-act="drillExit">‹ 戻る</button>'; html = viewDrill(); }
+  else if (V.tab === 'history') { title = '履歴'; html = viewHistory(); }
+  else if (V.tab === 'settings') { title = '設定'; html = viewSettings(); }
+  $('#hdr').innerHTML = `${back}<h1>${esc(title)}</h1>`;
+  $('#app').innerHTML = html;
+}
+
+function viewHome() {
+  const noKey = !S.settings.apiKey ? `<div class="banner">まず <b>設定</b> タブでAnthropicのAPIキーを入力してください。</div>` : '';
+  const live = S.rounds.filter(r => r.step !== 'judge' || !r.judgment);
+  const done = S.rounds.filter(r => r.step === 'judge' && r.judgment);
+  const item = r => `<button class="list-item" data-act="openRound" data-id="${r.id}">
+      <div><b>${esc(r.resolution || '（議題未設定）')}</b></div>
+      <div class="sub">${new Date(r.createdAt).toLocaleDateString('ja-JP')} ・ ${r.judgment ? resultLine(r) : '進行中：' + STEP_LABEL[r.step]}</div></button>`;
+  return `${noKey}
+    <div class="card"><h2>クレーム・データ・ワラントで考える</h2>
+      <p class="sub">議題を決め、肯定側と否定側の両方で立論します。AIの反論に応答し、最後にAIジャッジが判定します。</p>
+      <button class="btn" data-act="newRound">新しいラウンドを始める</button></div>
+    ${live.length ? '<h3>進行中</h3>' + live.map(item).join('') : ''}
+    ${done.length ? '<h3 style="margin-top:16px">完了</h3>' + done.map(item).join('') : ''}`;
+}
+function resultLine(r) {
+  const h = r.judgment?.halves || {};
+  const w = s => h[s]?.winner === 'user' ? '勝' : h[s]?.winner === 'ai' ? '負' : '-';
+  return `肯定側 ${w('aff')} / 否定側 ${w('neg')}`;
+}
+
+function viewRound(r) {
+  const idx = STEPS.indexOf(r.step);
+  const bar = `<div class="steps">${STEPS.map((s, i) => `<i class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"></i>`).join('')}</div>`;
+  const res = r.step !== 'resolution' ? `<div class="banner"><span class="sub">議題</span><br><b>${esc(r.resolution)}</b></div>` : '';
+  const backBtn = idx > 0 ? `<button class="btn ghost" data-act="stepBack">‹ 前のステップに戻る</button>` : '';
+  let body = '';
+  switch (r.step) {
+    case 'resolution': body = stepResolution(r); break;
+    case 'hypothesis': body = stepHypothesis(r); break;
+    case 'research': body = stepResearch(r); break;
+    case 'aff_build': body = stepBuild(r, 'aff'); break;
+    case 'aff_respond': body = stepRespond(r, 'aff'); break;
+    case 'neg_build': body = stepBuild(r, 'neg'); break;
+    case 'neg_respond': body = stepRespond(r, 'neg'); break;
+    case 'judge': body = stepJudge(r); break;
+  }
+  return bar + res + body + backBtn;
+}
+
+function stepResolution(r) {
+  const sug = V.suggestions ? `<div class="chips">${V.suggestions.map((s, i) => `<button class="chip" data-act="pickRes" data-i="${i}">${esc(s)}</button>`).join('')}</div>` : '';
+  return `<div class="card"><h3>議題</h3>
+    <p class="sub">「〇〇は△△すべきである」の形にすると、肯定・否定がはっきりします。</p>
+    ${ta('r.resolution', '例：日本は原子力発電所を新設すべきである', 3)}
+    <button class="btn ghost small" data-act="suggest">議題の候補をもらう</button>${sug}
+    <button class="btn" data-act="next">次へ：データ仮説</button></div>`;
+}
+
+function stepHypothesis() {
+  return `<div class="card"><h3>データ仮説（調べる前に考える）</h3>
+    <p class="sub">「どんなデータがあれば勝てるか」を先に書きます。指標・比較対象・出典の種類まで書けると上出来です。リサーチ後に、実際の証拠と比べてフィードバックが返ってきます。</p>
+    <label class="aff">肯定側に必要なデータ</label>${ta('r.hyp.aff', '例：新設原発の発電コストと再エネ＋蓄電のコスト比較（kWh単価、政府試算）')}
+    <label class="neg">否定側に必要なデータ</label>${ta('r.hyp.neg', '例：建設期間の遅延と費用超過の実績（海外事例）')}
+    <button class="btn" data-act="next">次へ：リサーチ</button></div>`;
+}
+
+function stepResearch(r) {
+  const fb = r.hypFeedback ? `<div class="card"><h3>データ仮説へのフィードバック</h3>
+      <p><span class="pill aff">肯定</span>${nl(r.hypFeedback.aff)}</p><p><span class="pill neg">否定</span>${nl(r.hypFeedback.neg)}</p></div>` : '';
+  const grp = s => {
+    const cs = r.cards.filter(c => c.side === s);
+    return `<div class="card side-${s}"><h3>${sideJa(s)}のカード（${cs.length}）</h3>${cs.map(c => cardHTML(c, true)).join('') || '<p class="sub">まだありません</p>'}</div>`;
+  };
+  const nc = V.newCard;
+  const form = nc ? `<div class="card"><h3>カードを手動で追加</h3>
+      <div class="chips">${['aff', 'neg'].map(s => `<button class="chip ${nc.side === s ? 'on' : ''}" data-act="ncSide" data-side="${s}">${sideJa(s)}</button>`).join('')}</div>
+      <label>タグ（何を示すか）</label>${inp('v.newCard.tag')}
+      <label>本文・要旨</label>${ta('v.newCard.quote')}
+      <label>出典</label>${inp('v.newCard.source', '著者/機関・媒体')}
+      <div class="row"><div><label>日付</label>${inp('v.newCard.date', '2026-05')}</div></div>
+      <label>URL</label>${inp('v.newCard.url', 'https://', 'url')}
+      <div class="row"><button class="btn ghost" data-act="ncCancel">やめる</button><button class="btn" data-act="ncSave">追加</button></div></div>`
+    : `<button class="btn ghost" data-act="ncOpen">＋ 自分で調べたカードを追加</button>`;
+  return `<div class="card"><h3>エビデンスを集める</h3>
+      <p class="sub">${S.settings.webSearch ? 'ClaudeがWeb検索で両側の証拠を集めます（1〜2分かかります）。' : 'Web検索がオフです。Claudeの知識から作るので、カードはすべて「未検証」になります。'}カードには事実だけが書かれていて、ワラントは書かれていません。</p>
+      <button class="btn" data-act="research">${r.cards.length ? 'さらに集める' : 'リサーチ開始'}</button></div>
+    ${fb}${grp('aff')}${grp('neg')}${form}
+    <button class="btn" data-act="next" ${r.cards.length ? '' : 'disabled'}>次へ：肯定側の立論</button>`;
+}
+
+function stepBuild(r, side) {
+  const h = r.halves[side];
+  const cards = r.cards.filter(c => c.side === side);
+  const args = h.args.map((a, i) => `<div class="card side-${side}">
+      <div class="row"><h3>論点${i + 1}</h3>${h.args.length > 1 ? `<div style="text-align:right"><button class="btn small danger" data-act="delArg" data-side="${side}" data-i="${i}">削除</button></div>` : ''}</div>
+      <label>クレーム（主張）</label>${ta(`r.halves.${side}.args.${i}.claim`, '何が言いたいのかを1文で', 2)}
+      <label>データ（使うカードを選ぶ）</label>
+      ${cards.map(c => `<label class="pick" style="font-weight:400;color:inherit;margin:0"><input type="checkbox" data-act="toggleCard" data-side="${side}" data-i="${i}" data-id="${c.id}" ${a.cardIds.includes(c.id) ? 'checked' : ''}><span><b>${c.id}</b> ${esc(c.tag)}${c.verified ? '' : ' <span class="pill warn">未検証</span>'}</span></label>`).join('') || '<p class="sub">この側のカードがありません。リサーチに戻って追加できます。</p>'}
+      <details><summary>選んだカードの本文を見る</summary>${a.cardIds.map(id => cardOf(r, id)).filter(Boolean).map(c => cardHTML(c)).join('') || '<p class="sub">未選択</p>'}</details>
+      <label>ワラント（なぜこのデータからこのクレームが言えるのか）</label>${ta(`r.halves.${side}.args.${i}.warrant`, 'データとクレームをつなぐ論理。ここがいちばん大事です。', 4)}
+    </div>`).join('');
+  return `<div class="banner">あなたは <b class="${side}">${sideJa(side)}</b>。AIが${sideJa(other(side))}として反論してきます。</div>
+    ${args}
+    ${h.args.length < 3 ? `<button class="btn ghost" data-act="addArg" data-side="${side}">＋ 論点を追加</button>` : ''}
+    <button class="btn" data-act="submitBuild" data-side="${side}">立論を提出して反論を受ける</button>`;
+}
+
+function stepRespond(r, side) {
+  const h = r.halves[side];
+  const blocks = h.args.map((a, i) => {
+    const rebs = h.rebuttals.filter(b => b.target === i + 1);
+    return `<div class="card side-${side}">
+      <h3>論点${i + 1}</h3>
+      <div class="argsum"><p><b>クレーム</b>${nl(a.claim)}</p><p><b>データ</b>${a.cardIds.join(', ') || 'なし'}</p><p><b>ワラント</b>${nl(a.warrant)}</p></div>
+      ${rebs.map(b => rebBlock(r, side, b)).join('') || '<p class="sub">この論点への反論はありません。</p>'}
+    </div>`;
+  }).join('');
+  const orphan = h.rebuttals.filter(b => !(b.target >= 1 && b.target <= h.args.length));
+  const next = side === 'aff' ? '次へ：否定側の立論' : '次へ：ジャッジ';
+  return `<div class="banner">AI（${sideJa(other(side))}）の反論に応答します。空欄のままの反論は<b>ドロップ</b>（認めた）とみなされます。</div>
+    ${blocks}${orphan.length ? `<div class="card"><h3>全体への反論</h3>${orphan.map(b => rebBlock(r, side, b)).join('')}</div>` : ''}
+    <button class="btn" data-act="next">${next}</button>`;
+}
+function rebBlock(r, side, b) {
+  const resp = r.halves[side].responses[b.id] || {};
+  const used = (b.card_ids || []).map(id => cardOf(r, id)).filter(Boolean);
+  return `<div class="reb">
+    <div class="who">${b.id} ・ AIの反論 <span class="pill">${esc(RT[b.type]?.[0] || b.type)}</span></div>
+    <p>${nl(b.text)}</p>
+    ${used.length ? `<details><summary>AIが使ったカード</summary>${used.map(c => cardHTML(c)).join('')}</details>` : ''}
+    <label>あなたの応答の型</label>
+    <div class="chips">${Object.keys(RT).map(k => `<button class="chip ${resp.type === k ? 'on' : ''}" data-act="respType" data-side="${side}" data-id="${b.id}" data-type="${k}">${RT[k][0]}</button>`).join('')}</div>
+    ${resp.type && RT[resp.type][1] ? `<p class="sub">${RT[resp.type][1]}</p>` : ''}
+    ${ta(`r.halves.${side}.responses.${b.id}.text`, 'どこが間違っているか／なぜ自分の議論が残るか', 3)}
+  </div>`;
+}
+
+function stepJudge(r) {
+  const j = r.judgment;
+  if (!j) return `<div class="card"><h3>ジャッジ</h3><p class="sub">前半（肯定側）と後半（否定側）の流れを、AIジャッジが白紙の状態から判定します。</p>
+      <button class="btn" data-act="judge">ジャッジを依頼する</button></div>`;
+  const half = s => {
+    const h = j.halves?.[s] || {};
+    return `<div class="card side-${s}">
+      <div class="sub">あなたが${sideJa(s)}</div>
+      <div class="winner">${h.winner === 'user' ? '勝ち' : h.winner === 'ai' ? '負け' : '-'}</div>
+      ${scoreBars(h.scores)}
+      <hr><h3>判定理由（RFD）</h3><p>${nl(h.rfd)}</p>
+      ${h.weakest_warrant ? `<h3 style="margin-top:10px">いちばん弱かったワラント</h3><p>${nl(h.weakest_warrant)}</p>` : ''}
+      ${(h.dropped || []).filter(Boolean).length ? `<h3 style="margin-top:10px">ドロップした点</h3><ul>${h.dropped.filter(Boolean).map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+  };
+  return `${half('aff')}${half('neg')}
+    <div class="card"><h3>次に直すべき1点</h3><p>${nl(j.one_thing_to_fix)}</p>
+      ${j.best_moment ? `<h3 style="margin-top:10px">良かったところ</h3><p>${nl(j.best_moment)}</p>` : ''}</div>
+    <button class="btn ghost" data-act="judge">もう一度ジャッジしてもらう</button>
+    <button class="btn" data-act="home">一覧へ</button>`;
+}
+
+function viewDrill() {
+  const d = V.drill;
+  if (!d) {
+    const avg = t => { const xs = S.drills.filter(x => x.type === t).slice(-10).map(x => x.score); return xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1) : '-'; };
+    return `<div class="card"><h3>5分ドリル</h3><p class="sub">スキマ時間に、クレーム・データ・ワラントのどれか1つだけを鍛えます。</p>
+      <label>分野（任意）</label>${inp('v.drillTopic', '例：エネルギー、教育、AI規制')}</div>
+      ${Object.entries(DRILLS).map(([k, v]) => `<button class="list-item" data-act="drillStart" data-type="${k}"><b>${v.name}</b><div class="sub">${v.desc} ・ 直近平均 ${avg(k)}</div></button>`).join('')}`;
+  }
+  const def = DRILLS[d.type];
+  const res = d.result ? `<div class="card"><div class="winner">${d.result.score} / 5</div>
+      <h3>良かった点</h3><p>${nl(d.result.good)}</p>
+      <h3 style="margin-top:8px">改善点</h3><p>${nl(d.result.fix)}</p>
+      <details open><summary>模範解答の例</summary><p>${nl(d.result.model_answer)}</p></details>
+      ${d.type === 'flaw' ? `<details><summary>想定していた欠陥</summary><p>${nl(d.item.hidden_flaw)}</p></details>` : ''}
+      <button class="btn" data-act="drillStart" data-type="${d.type}">次の問題</button></div>` : '';
+  return `<div class="card">${def.show(d.item)}</div>
+    <div class="card">${def.fields.map(f => `<label>${esc(f.label)}</label>${ta('v.drill.answers.' + f.k, '', 4)}`).join('')}
+      ${d.result ? '' : '<button class="btn" data-act="drillGrade">採点してもらう</button>'}</div>${res}`;
+}
+
+function viewHistory() {
+  const done = S.rounds.filter(r => r.judgment);
+  if (!done.length && !S.drills.length) return '<div class="empty">まだ記録がありません。</div>';
+  const recent = done.slice(-10);
+  const avg = {};
+  Object.keys(SCORE_LABEL).forEach(k => {
+    const xs = []; recent.forEach(r => ['aff', 'neg'].forEach(s => { const v = Number(r.judgment.halves?.[s]?.scores?.[k]); if (v) xs.push(v); }));
+    avg[k] = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
+  });
+  let win = 0, tot = 0;
+  done.forEach(r => ['aff', 'neg'].forEach(s => { const w = r.judgment.halves?.[s]?.winner; if (w) { tot++; if (w === 'user') win++; } }));
+  const weakest = Object.keys(avg).filter(k => avg[k]).sort((a, b) => avg[a] - avg[b])[0];
+  const drillRows = Object.entries(DRILLS).map(([k, v]) => {
+    const xs = S.drills.filter(x => x.type === k);
+    const a = xs.slice(-10).map(x => x.score);
+    return `<div class="score"><span>${v.name.replace('ドリル', '')}</span><span class="bar"><i style="width:${a.length ? a.reduce((p, q) => p + q, 0) / a.length / 5 * 100 : 0}%"></i></span><span>${xs.length}回</span></div>`;
+  }).join('');
+  return `<div class="card"><h3>ラウンド（直近10ラウンドの平均）</h3>
+      <p class="sub">勝率 ${tot ? Math.round(win / tot * 100) : 0}%（${win}/${tot}ハーフ）</p>
+      ${scoreBars(avg)}
+      ${weakest ? `<p class="sub" style="margin-top:8px">いちばん伸びしろがあるのは「${SCORE_LABEL[weakest]}」です。</p>` : ''}</div>
+    <div class="card"><h3>ドリル（直近10回の平均）</h3>${drillRows}</div>
+    ${done.slice().reverse().map(r => `<button class="list-item" data-act="openRound" data-id="${r.id}"><b>${esc(r.resolution)}</b><div class="sub">${new Date(r.createdAt).toLocaleDateString('ja-JP')} ・ ${resultLine(r)}</div></button>`).join('')}`;
+}
+
+function viewSettings() {
+  return `<div class="card"><h3>Anthropic APIキー</h3>
+      ${inp('s.settings.apiKey', 'sk-ant-...', 'password')}
+      <p class="sub">キーはこのiPhoneの中（このアプリの保存領域）にだけ保存され、Anthropic APIへの送信以外には使いません。Consoleで利用上限額を設定しておくと安心です。</p></div>
+    <div class="card"><h3>モデル</h3>
+      <label>リサーチ・対戦相手・ジャッジ</label>${inp('s.settings.mainModel')}
+      <label>ドリル・議題の候補</label>${inp('s.settings.fastModel')}
+      <label class="pick" style="font-weight:400;color:inherit"><input type="checkbox" data-act="toggleSearch" ${S.settings.webSearch ? 'checked' : ''}><span>リサーチでWeb検索を使う（検索ごとに追加料金がかかります）</span></label>
+      <button class="btn ghost small" data-act="testKey">接続テスト</button></div>
+    <div class="card"><h3>データ</h3>
+      <button class="btn ghost" data-act="export">バックアップを書き出す（JSON）</button>
+      <label class="btn ghost" style="text-align:center;color:var(--accent);font-size:16px">バックアップを読み込む<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+      <button class="btn danger" data-act="wipe">すべてのラウンドと記録を削除</button></div>`;
+}
+
+/* =========================================================
+   アクション
+   ========================================================= */
+const newArg = () => ({ id: uid(), claim: '', cardIds: [], warrant: '' });
+const newHalf = () => ({ args: [newArg()], rebuttals: [], responses: {} });
+function go(step) { const r = R(); r.step = step; save(); render(); window.scrollTo(0, 0); }
+
+function nextCardId(r, side) {
+  const p = side === 'aff' ? 'A' : 'N';
+  const n = r.cards.filter(c => c.side === side).map(c => parseInt(c.id.slice(1)) || 0);
+  return p + ((n.length ? Math.max(...n) : 0) + 1);
+}
+
+const A = {
+  home() { V.roundId = null; V.suggestions = null; V.newCard = null; render(); },
+  newRound() {
+    const r = { id: uid(), createdAt: Date.now(), resolution: '', hyp: { aff: '', neg: '' }, cards: [], hypFeedback: null,
+      halves: { aff: newHalf(), neg: newHalf() }, step: 'resolution', judgment: null };
+    S.rounds.push(r); V.roundId = r.id; V.tab = 'home'; V.suggestions = null; save(); render(); window.scrollTo(0, 0);
+  },
+  openRound(el) { V.roundId = el.dataset.id; V.tab = 'home'; render(); window.scrollTo(0, 0); },
+  stepBack() { const r = R(); const i = STEPS.indexOf(r.step); if (i > 0) go(STEPS[i - 1]); },
+  next() {
+    const r = R(); const i = STEPS.indexOf(r.step);
+    if (r.step === 'resolution' && !r.resolution.trim()) return toast('議題を入力してください');
+    if (r.step === 'hypothesis' && !(r.hyp.aff.trim() && r.hyp.neg.trim())) {
+      if (!confirm('データ仮説が空欄です。このまま進みますか？（仮説を書くのがこのアプリの練習の要です）')) return;
+    }
+    go(STEPS[i + 1]);
+  },
+  async suggest() {
+    await busy('議題を考えています…', async () => {
+      const { json } = await askJSON({ model: S.settings.fastModel, system: P.suggest, user: '議題の候補を5つ。', maxTokens: 800 });
+      V.suggestions = json.resolutions || []; render();
+    });
+  },
+  pickRes(el) { R().resolution = V.suggestions[+el.dataset.i]; save(); render(); },
+  async research() {
+    const r = R(); const search = !!S.settings.webSearch;
+    await busy(search ? 'Web検索でエビデンスを集めています…（1〜2分）' : 'エビデンスを作っています…', async () => {
+      const existing = r.cards.length ? `\n\nすでに次のカードがあるので、重複しない別の証拠を探す:\n${r.cards.map(c => '- ' + c.tag).join('\n')}` : '';
+      const user = `議題: ${r.resolution}\n\nユーザーのデータ仮説\n肯定側: ${r.hyp.aff || '(未記入)'}\n否定側: ${r.hyp.neg || '(未記入)'}${existing}`;
+      const { json, urls } = await askJSON({ model: S.settings.mainModel, system: P.research(search), user, maxTokens: 8000, search });
+      let added = 0;
+      for (const c of json.cards || []) {
+        const side = c.side === 'neg' ? 'neg' : 'aff';
+        const verified = search && !!c.url && [...urls].some(u => { const n = normUrl(c.url); return u === n || n.startsWith(u) || u.startsWith(n); });
+        r.cards.push({ id: nextCardId(r, side), side, tag: c.tag || '', source: c.source || '', date: c.date || '', url: c.url || '', quote: c.quote || '', verified });
+        added++;
+      }
+      if (json.hypothesis_feedback) r.hypFeedback = json.hypothesis_feedback;
+      save(); render(); toast(`${added}枚のカードを追加しました`);
+    });
+  },
+  delCard(el) {
+    const r = R(); const id = el.dataset.id;
+    r.cards = r.cards.filter(c => c.id !== id);
+    ['aff', 'neg'].forEach(s => r.halves[s].args.forEach(a => a.cardIds = a.cardIds.filter(x => x !== id)));
+    save(); render();
+  },
+  ncOpen() { V.newCard = { side: 'aff', tag: '', quote: '', source: '', date: '', url: '' }; render(); },
+  ncCancel() { V.newCard = null; render(); },
+  ncSide(el) { V.newCard.side = el.dataset.side; render(); },
+  ncSave() {
+    const r = R(), n = V.newCard;
+    if (!n.tag.trim() || !n.quote.trim()) return toast('タグと本文を入力してください');
+    r.cards.push({ id: nextCardId(r, n.side), side: n.side, tag: n.tag, quote: n.quote, source: n.source, date: n.date, url: n.url, verified: false, manual: true });
+    V.newCard = null; save(); render();
+  },
+  addArg(el) { R().halves[el.dataset.side].args.push(newArg()); save(); render(); },
+  delArg(el) { R().halves[el.dataset.side].args.splice(+el.dataset.i, 1); save(); render(); },
+  toggleCard(el) {
+    const a = R().halves[el.dataset.side].args[+el.dataset.i]; const id = el.dataset.id;
+    a.cardIds = el.checked ? [...new Set([...a.cardIds, id])] : a.cardIds.filter(x => x !== id);
+    save(); render();
+  },
+  async submitBuild(el) {
+    const r = R(), side = el.dataset.side, h = r.halves[side];
+    if (h.args.some(a => !a.claim.trim())) return toast('クレームが空の論点があります');
+    if (h.args.some(a => !a.warrant.trim())) return toast('ワラントが空の論点があります。データとクレームをつなぐ理由を書きましょう。');
+    if (h.args.some(a => !a.cardIds.length) && !confirm('データ（カード）の無い論点があります。このまま提出しますか？')) return;
+    if (h.rebuttals.length && !confirm('前回の反論と応答は上書きされます。よろしいですか？')) return;
+    const ai = other(side);
+    await busy(`AI（${sideJa(ai)}）が反論を準備しています…`, async () => {
+      const aiCards = r.cards.filter(c => c.side === ai).map(fmtCard).join('\n') || '(なし)';
+      const user = `議題: ${r.resolution}\nあなたは${sideJa(ai)}です。\n\n【あなた（${sideJa(ai)}）が使えるカード】\n${aiCards}\n\n【ユーザー（${sideJa(side)}）の立論】\n${fmtArgs(r, side)}`;
+      const { json } = await askJSON({ model: S.settings.mainModel, system: P.opponent, user, maxTokens: 3000 });
+      h.rebuttals = (json.rebuttals || []).slice(0, 6).map((b, i) => ({
+        id: (side === 'aff' ? 'R' : 'S') + (i + 1), target: Number(b.target) || 0,
+        type: RT[b.type] ? b.type : 'other', text: b.text || '', card_ids: (b.card_ids || []).filter(id => cardOf(r, id))
+      }));
+      h.responses = {}; h.rebuttals.forEach(b => h.responses[b.id] = { type: '', text: '' });
+      r.judgment = null;
+      go(side + '_respond');
+    });
+  },
+  respType(el) {
+    const h = R().halves[el.dataset.side]; const id = el.dataset.id;
+    h.responses[id] = h.responses[id] || { type: '', text: '' };
+    h.responses[id].type = h.responses[id].type === el.dataset.type ? '' : el.dataset.type;
+    save(); render();
+  },
+  async judge() {
+    const r = R();
+    if (!r.halves.aff.rebuttals.length || !r.halves.neg.rebuttals.length) {
+      if (!confirm('反論を受けていない側があります。このままジャッジしますか？')) return;
+    }
+    await busy('ジャッジが判定しています…', async () => {
+      const user = `議題: ${r.resolution}\n\n=== 前半：ユーザー=肯定側 / AI=否定側 ===\n${fmtHalf(r, 'aff')}\n\n=== 後半：ユーザー=否定側 / AI=肯定側 ===\n${fmtHalf(r, 'neg')}`;
+      const { json } = await askJSON({ model: S.settings.mainModel, system: P.judge, user, maxTokens: 4000 });
+      r.judgment = json; r.judgedAt = Date.now(); save(); render(); window.scrollTo(0, 0);
+    });
+  },
+  async drillStart(el) {
+    const type = el.dataset.type;
+    await busy('問題を作っています…', async () => {
+      const { json } = await askJSON({ model: S.settings.fastModel, system: P.drillGen(type, V.drillTopic.trim()), user: '1問作ってください。', maxTokens: 1200 });
+      V.drill = { type, item: json, answers: {}, result: null }; render(); window.scrollTo(0, 0);
+    });
+  },
+  drillExit() { V.drill = null; render(); },
+  async drillGrade() {
+    const d = V.drill, def = DRILLS[d.type];
+    if (def.fields.some(f => !(d.answers[f.k] || '').trim())) return toast('回答を入力してください');
+    await busy('採点しています…', async () => {
+      const user = `ドリル: ${def.name}（${def.desc}）\n問題:\n${JSON.stringify(d.item, null, 1)}\n\nユーザーの回答:\n${def.fields.map(f => `${f.label}: ${d.answers[f.k]}`).join('\n')}`;
+      const { json } = await askJSON({ model: S.settings.fastModel, system: P.drillGrade, user, maxTokens: 1500 });
+      json.score = Math.max(1, Math.min(5, Math.round(Number(json.score) || 1)));
+      d.result = json; S.drills.push({ type: d.type, score: json.score, at: Date.now() }); save(); render();
+    });
+  },
+  toggleSearch(el) { S.settings.webSearch = el.checked; save(); },
+  async testKey() {
+    await busy('接続テスト中…', async () => {
+      const r = await callClaude({ model: S.settings.fastModel, system: '一言で返答してください。', user: 'こんにちは', maxTokens: 50 });
+      toast('接続OK：' + r.text.slice(0, 40));
+    });
+  },
+  export() {
+    const data = { ...S, settings: { ...S.settings, apiKey: '' } };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `cdw-debate-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  },
+  wipe() {
+    if (!confirm('すべてのラウンドとドリルの記録を削除します。元に戻せません。よろしいですか？')) return;
+    S.rounds = []; S.drills = []; V.roundId = null; save(true); render(); toast('削除しました');
+  }
+};
+
+/* イベント */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { V.tab = t.dataset.tab; if (V.tab !== 'drill') V.drill = V.drill; render(); window.scrollTo(0, 0); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.type === 'checkbox') return;
+  const f = A[el.dataset.act]; if (f) { e.preventDefault(); f(el); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.type === 'checkbox' && el.dataset.act && A[el.dataset.act]) A[el.dataset.act](el);
+  if (el.id === 'importFile' && el.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        if (!Array.isArray(d.rounds)) throw new Error('形式が違います');
+        if (!confirm('現在のデータを、読み込んだバックアップで置き換えます。よろしいですか？')) return;
+        const key = S.settings.apiKey;
+        S = { ...DEF, ...d, settings: { ...DEF.settings, ...(d.settings || {}), apiKey: key } };
+        save(true); render(); toast('読み込みました');
+      } catch (err) { toast('読み込めませんでした: ' + err.message); }
+    };
+    fr.readAsText(el.files[0]);
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.bind) return;
+  setPath(el.dataset.bind, el.value); save();
+});
+window.addEventListener('pagehide', () => save(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body>
+</html>
